@@ -1,0 +1,5 @@
+Cara buka paket ini agar tampil normal di Android, papan pintar Android, dan laptop:
+1. Ekstrak ZIP terlebih dahulu.
+2. Buka file index.html dari folder hasil ekstrak.
+3. Jangan membuka file langsung dari pratinjau ZIP atau share link content:// dari file manager.
+4. Jika dibuka di browser Android, izinkan pemutaran media bila diminta.

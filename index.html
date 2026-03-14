@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Perkalian Domino - Gabungan Menu</title>
+<style>
+  :root{
+    --ink:#2b2418;
+    --panel:rgba(255,255,255,.72);
+    --panel2:rgba(245,236,214,.88);
+    --blue:#214c9b;
+    --blue-dark:#183a78;
+    --blue-mid:#2a5dbc;
+    --nav-text:#f7fbff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Noto Sans',sans-serif;
+    color:var(--ink);
+    background:url('background.jpg') center/cover no-repeat;
+  }
+  body:before{
+    content:"";
+    position:fixed; inset:0;
+    background: linear-gradient(90deg, rgba(0,0,0,.14), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 82%, rgba(0,0,0,.14));
+    pointer-events:none;
+  }
+
+  .slide{display:none;position:fixed;inset:0;overflow:hidden;z-index:1}
+  .slide.active{display:block}
+
+  #slide1.active{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    padding:24px;
+  }
+  .titleFront{
+    width:min(980px,92vw);
+    height:auto;
+    max-height:62vh;
+    filter:drop-shadow(0 18px 28px rgba(0,0,0,.22));
+    pointer-events:none;
+  }
+  .startPill{
+    border:0;cursor:pointer;border-radius:999px;padding:14px 52px;font-weight:1000;font-size:22px;
+    background:linear-gradient(180deg,var(--blue-mid),var(--blue-dark));color:#fff;box-shadow:0 12px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .startPill:active{transform:translateY(1px)}
+
+  .bgTitle{
+    position:absolute;
+    left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    width:min(980px,92vw);
+    opacity:.32;
+    filter:drop-shadow(0 18px 30px rgba(0,0,0,.22));
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .wrap{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:16px; z-index:3;
+  }
+  .card{
+    width:min(1120px,96vw);
+    background:var(--panel);
+    border:2px solid rgba(43,33,23,.16);
+    border-radius:18px;
+    box-shadow:0 12px 28px rgba(0,0,0,.15);
+    backdrop-filter:blur(6px);
+    padding:16px;
+  }
+  .card.large{padding:18px 18px 14px 18px}
+  .menuTitle{text-align:center;font-weight:1000;font-size:22px;margin:0 0 10px 0}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(160px,1fr));
+    gap:14px;
+    margin-top:12px;
+  }
+  .menuBtn,.utilBtn{
+    background:var(--panel2);
+    border:2px solid rgba(43,33,23,.14);
+    border-radius:16px;
+    padding:14px 12px;
+    cursor:pointer;
+    text-align:center;
+    font-weight:1000;
+    box-shadow:0 10px 18px rgba(0,0,0,.10);
+    min-height:84px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1.15;
+  }
+  .menuBtn:active,.utilBtn:active{transform:translateY(1px)}
+  .menuBtn.disabled,.utilBtn.disabled{opacity:.45;pointer-events:none}
+  .utilRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .utilBtn{min-height:56px;padding:12px 20px}
+  .hint{
+    margin-top:12px;
+    background:rgba(255,255,255,.74);
+    border:2px solid rgba(43,33,23,.10);
+    border-radius:14px;
+    padding:10px 12px;
+    line-height:1.4;
+    opacity:.95;
+    font-weight:800;
+  }
+  .statusRow{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    margin-top:8px;
+  }
+  .pill{
+    display:inline-flex;gap:10px;align-items:center;
+    background:rgba(255,255,255,.80);
+    border:2px solid rgba(43,33,23,.10);
+    border-radius:999px;
+    padding:8px 12px;
+    font-weight:1000;
+  }
+  .contentScroll{max-height:74vh;overflow:auto;padding-right:6px}
+  .contentScroll::-webkit-scrollbar{width:10px}
+  .contentScroll::-webkit-scrollbar-thumb{background:rgba(33,76,155,.35);border-radius:999px}
+
+  .frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:transparent}
+
+  .navCluster{
+    position:absolute;
+    right:14px;
+    top:14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    z-index:10;
+  }
+  .navSide{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .navBox,.navHome{
+    border:0;
+    cursor:pointer;
+    color:var(--nav-text);
+    font-weight:1000;
+    box-shadow:0 10px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
+    user-select:none;
+  }
+  .navBox{
+    min-width:110px;
+    height:44px;
+    padding:0 14px;
+    border-radius:10px;
+    background:linear-gradient(180deg,var(--blue-mid),var(--blue-dark));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .navHome{
+    width:74px;
+    height:74px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#3567c7,#1d458f);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    line-height:1;
+    border:3px solid rgba(255,255,255,.12);
+  }
+  .navBox:active,.navHome:active{transform:translateY(1px)}
+  .navBox.disabled,.navHome.disabled{opacity:.45;pointer-events:none}
+  .navIcon{font-size:18px;line-height:1}
+  .navLabel{font-size:14px;letter-spacing:.2px}
+
+  @media (max-width: 900px){
+    .grid{grid-template-columns:repeat(2,minmax(160px,1fr))}
+    .navCluster{gap:8px}
+    .navSide{gap:8px}
+    .navBox{min-width:96px;height:40px;padding:0 10px}
+    .navHome{width:64px;height:64px;font-size:30px}
+  }
+  @media (max-width: 640px){
+    .grid{grid-template-columns:1fr}
+    .navLabel{display:none}
+    .navBox{min-width:54px}
+    .navCluster{right:10px;top:10px}
+  }
+  @media (max-height: 720px){
+    .titleFront{max-height:56vh}
+    .startPill{padding:12px 46px;font-size:20px}
+    .contentScroll{max-height:70vh}
+  }
+</style>
+</head>
+<body>
+
+<div class="slide active" id="slide1">
+  <img class="titleFront" src="judul_nodadu.png" alt="Kartu Perkalian Domino">
+  <button class="startPill" id="btnMulai">Mulai</button>
+</div>
+
+<div class="slide" id="slide2">
+  <div class="navCluster">
+    <button class="navBox" onclick="gotoSlide(1)"><span class="navIcon">◀</span><span class="navLabel">Back</span></button>
+    <button class="navHome" onclick="gotoSlide(2)" aria-label="Home">⌂</button>
+    <button class="navBox" onclick="gotoSlide(3)"><span class="navLabel">Next</span><span class="navIcon">▶</span></button>
+  </div>
+
+  <img class="bgTitle" src="judul_nodadu.png" alt="Kartu Perkalian Domino">
+
+  <div class="wrap">
+    <div class="card large">
+      <div class="menuTitle">MENU</div>
+
+      <div class="statusRow">
+        <div class="pill">Skor Permainan: <span id="gameScore">0.00</span> / 100</div>
+        <div class="pill">Status Quiz: <span id="quizStatus">Terkunci</span></div>
+      </div>
+
+      <div class="grid">
+        <button class="menuBtn" onclick="gotoSlide(3)">Petunjuk Penggunaan</button>
+        <button class="menuBtn" onclick="gotoSlide(4)">CP (Capaian Pembelajaran)</button>
+        <button class="menuBtn" onclick="enterMateri()">Materi Pembelajaran</button>
+        <button class="menuBtn" onclick="gotoSlide(6)">Kartu Perkalian Domino</button>
+        <button class="menuBtn" id="btnQuizMenu" onclick="openQuizFromMenu()">Quiz</button>
+      </div>
+
+      <div class="utilRow">
+        <button class="utilBtn" onclick="restartGame()">Mulai Ulang Permainan</button>
+        <button class="utilBtn" onclick="resetAll()">Reset Semua</button>
+      </div>
+
+      <div class="hint" id="infoBox">Pilih menu <b>Petunjuk</b>, <b>CP</b>, <b>Materi</b>, <b>Game</b>, atau <b>Quiz</b>. Bagian <b>Materi</b> diambil utuh dari paket materi. Menu <b>Quiz</b> akan terbuka setelah skor permainan mencapai <b>100</b>.</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="slide3">
+  <div class="navCluster">
+    <button class="navBox" onclick="gotoSlide(2)"><span class="navIcon">◀</span><span class="navLabel">Back</span></button>
+    <button class="navHome" onclick="gotoSlide(2)" aria-label="Home">⌂</button>
+    <button class="navBox" onclick="gotoSlide(4)"><span class="navLabel">Next</span><span class="navIcon">▶</span></button>
+  </div>
+  <img class="bgTitle" src="judul_nodadu.png" alt="Kartu Perkalian Domino">
+  <div class="wrap">
+    <div class="card large">
+      <div class="menuTitle">Petunjuk Penggunaan Media</div>
+<div class="hint contentScroll" style="opacity:1">
+  <div style="font-weight:1000; margin-bottom:6px">A. Memulai Media</div>
+  <ol style="margin:0 0 10px 18px; line-height:1.55">
+    <li>Pastikan perangkat dalam kondisi siap (laptop/komputer/HP) dan suara aktif.</li>
+    <li>Buka media pembelajaran, kemudian pada halaman awal tekan tombol <b>Mulai</b>.</li>
+    <li>Setelah menekan tombol <b>Mulai</b>, Anda akan masuk ke halaman <b>Menu</b>.</li>
+  </ol>
+
+  <div style="font-weight:1000; margin:8px 0 6px 0">B. Menu</div>
+  <div style="line-height:1.55">
+    Pada halaman <b>Menu</b>, tersedia beberapa menu utama, yaitu:
+    <ol style="margin:6px 0 8px 18px">
+      <li>Petunjuk Penggunaan</li>
+      <li>CP (Capaian Pembelajaran)</li>
+      <li>Materi Pembelajaran</li>
+      <li>Kartu Perkalian Domino (Permainan)</li>
+      <li>Quiz (muncul setelah permainan selesai dengan skor 100)</li>
+    </ol>
+    <b>Catatan:</b> Menu <b>Quiz</b> hanya dapat diakses apabila siswa telah menyelesaikan permainan sampai skor <b>100</b>.
+  </div>
+
+  <div style="font-weight:1000; margin:10px 0 6px 0">C. Materi Pembelajaran dan Cara Penggunaannya</div>
+  <ol style="margin:0 0 10px 18px; line-height:1.55">
+    <li>Pilih menu <b>Materi Pembelajaran</b> untuk mempelajari perkalian bilangan cacah melalui soal cerita dan contoh penerapannya.</li>
+    <li>Pelajari materi secara berurutan: memahami informasi pada soal, menentukan operasi perkalian, menyusun kalimat matematika, menghitung hasil, dan memeriksa kembali jawaban.</li>
+    <li>Perhatikan contoh penggunaan strategi perkalian yang efisien agar dapat diterapkan saat bermain <b>Kartu Perkalian Domino</b> dan saat mengerjakan <b>Quiz</b>.</li>
+    <li>Jika masih belum paham, ulangi materi sampai langkah-langkah penyelesaian soal cerita benar-benar dipahami.</li>
+    <li>Setelah selesai mempelajari materi, kembali ke <b>Menu</b> untuk melanjutkan ke permainan.</li>
+  </ol>
+
+  <div style="font-weight:1000; margin:10px 0 6px 0">D. Permainan Kartu Perkalian Domino</div>
+  <ol style="margin:0 0 10px 18px; line-height:1.55">
+    <li>Pilih menu <b>Kartu Perkalian Domino</b> untuk memulai permainan.</li>
+    <li>Di dalam permainan, siswa menyusun kartu domino dengan cara <i>drag-and-drop</i> (tarik dan letakkan).</li>
+    <li>Gunakan tombol <b>Zoom (–)</b> saat memulai permainan agar semua kartu dapat disusun.</li>
+    <li><b>Aturan permainan:</b>
+      <ol type="a" style="margin:6px 0 8px 18px; line-height:1.55">
+        <li>Tarik kartu dari area kartu (tangan) ke papan permainan secara acak. Siswa bebas memilih dan meletakkan kartu pertama.</li>
+        <li>Letakkan kartu pada posisi yang sesuai dengan aturan sambungan nilai pada permainan domino.
+</li>
+</ol>
+    </li>
+<div style="margin:10px 0 6px 0; font-weight:1000">Ilustrasi penataan kartu di papan</div>
+    <img src="contoh_penataan.png" alt="Ilustrasi penataan kartu domino di papan" style="width:min(760px,100%); border-radius:12px; border:1px solid rgba(0,0,0,.12); display:block; margin:8px auto; background:#fff;">
+    <div style="text-align:center; font-weight:800; opacity:.85; margin:6px 0 0 0">
+      Kartu dapat ditumpuk/diatur posisinya agar rapi dan mudah dibaca.
+    </div>
+
+    <li>Permainan dinyatakan selesai jika semua kartu berhasil disusun dengan benar dan skor mencapai <b>100</b>.</li>
+  </ol>
+
+  <div style="font-weight:1000; margin:10px 0 6px 0">E. Membuka Quiz (Syarat)</div>
+  <ol style="margin:0 0 10px 18px; line-height:1.55">
+    <li>Setelah permainan selesai dengan skor <b>100</b>, tombol <b>Quiz</b> akan terbuka/tersedia pada menu.</li>
+    <li>Jika permainan belum mencapai skor <b>100</b>, menu Quiz tidak dapat dibuka. Siswa dapat memilih <b>Mulai Ulang Permainan</b> untuk mencoba kembali.</li>
+  </ol>
+
+  <div style="font-weight:1000; margin:10px 0 6px 0">F. Quiz Drag-and-Drop</div>
+  <ol style="margin:0 0 0 18px; line-height:1.55">
+    <li>Pilih menu <b>Quiz</b> untuk mengerjakan latihan.</li>
+    <li><b>Cara mengerjakan:</b>
+      <ul style="margin:6px 0 0 18px">
+        <li>Susun terlebih dahulu kalimat matematika pada bagian: <b>A × B = C</b> dengan <i>drag-and-drop</i>.</li>
+        <li>Setelah A dan B benar, pilih hasil (C) yang tepat.</li>
+        <li>Jika salah meletakkan A/B/C, sistem akan memberikan suara <b>salah</b> dan kartu kembali ke tempat asal.</li>
+        <li>Jika benar, sistem memberikan suara <b>benar</b> dan tombol <b>Next</b> aktif untuk lanjut ke soal berikutnya.</li>
+      </ul>
+    </li>
+    <li>Setelah semua soal selesai, sistem menampilkan skor akhir quiz.</li>
+  </ol>
+</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="slide4">
+  <div class="navCluster">
+    <button class="navBox" onclick="gotoSlide(3)"><span class="navIcon">◀</span><span class="navLabel">Back</span></button>
+    <button class="navHome" onclick="gotoSlide(2)" aria-label="Home">⌂</button>
+    <button class="navBox" onclick="enterMateri()"><span class="navLabel">Next</span><span class="navIcon">▶</span></button>
+  </div>
+  <img class="bgTitle" src="judul_nodadu.png" alt="Kartu Perkalian Domino">
+  <div class="wrap">
+    <div class="card large">
+      <div class="menuTitle">CP dan TP</div>
+<div class="hint contentScroll" style="opacity:1">
+  <div style="font-weight:1000; margin-bottom:6px">Capaian Pembelajaran (CP)</div>
+  <div style="line-height:1.55">
+    Pada akhir Fase C, peserta didik mampu menunjukkan <i>number sense</i> bilangan cacah sampai <b>1.000.000</b>
+    (membaca, menulis, memahami nilai tempat, membandingkan, mengurutkan, serta melakukan komposisi–dekomposisi bilangan),
+    menyelesaikan masalah terkait uang, serta melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah sampai <b>100.000</b>,
+    termasuk masalah terkait <b>KPK</b> dan <b>FPB</b>.
+  </div>
+
+  <div style="font-weight:1000; margin:12px 0 6px 0">Tujuan Pembelajaran (TP)</div>
+  <ol style="margin:0 0 0 18px; line-height:1.55">
+    <li><b>Tujuan pertama (soal cerita):</b> Setelah mengamati ilustrasi masalah pada media permainan Kartu Perkalian Domino, peserta didik mampu menyusun kalimat matematika dan menyelesaikan soal cerita perkalian bilangan cacah dengan tepat dan sistematis.</li>
+    <li><b>Tujuan kedua (strategi perhitungan):</b> Melalui kegiatan bermain Kartu Perkalian Domino, peserta didik mampu menerapkan strategi perhitungan perkalian yang efisien untuk memperoleh hasil yang akurat.</li>
+    <li><b>Tujuan ketiga (kuis interaktif):</b> Melalui kegiatan evaluasi menggunakan kuis <i>drag-and-drop</i>, peserta didik mampu memasangkan kalimat matematika dengan hasil perkalian yang sesuai dengan tingkat ketepatan minimal <b>80%</b>.</li>
+  </ol>
+</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="slide5">
+  <iframe class="frame" id="materiFrame" src="materi/index.html"></iframe>
+</div>
+
+<div class="slide" id="slide6">
+  <div class="navCluster">
+    <button class="navBox" onclick="gotoSlide(5)"><span class="navIcon">◀</span><span class="navLabel">Back</span></button>
+    <button class="navHome" onclick="gotoSlide(2)" aria-label="Home">⌂</button>
+    <button class="navBox" id="btnNextGame" onclick="openQuizFromGame()"><span class="navLabel">Next</span><span class="navIcon">▶</span></button>
+  </div>
+  <iframe class="frame" id="gameFrame" src="game/index.html"></iframe>
+</div>
+
+<div class="slide" id="slide7">
+  <div class="navCluster">
+    <button class="navBox" onclick="gotoSlide(6)"><span class="navIcon">◀</span><span class="navLabel">Back</span></button>
+    <button class="navHome" onclick="gotoSlide(2)" aria-label="Home">⌂</button>
+    <button class="navBox disabled" id="btnNextQuiz" onclick="triggerQuizNext()"><span class="navLabel">Next</span><span class="navIcon">▶</span></button>
+  </div>
+  <iframe class="frame" id="quizFrame" src="quiz/index.html"></iframe>
+</div>
+
+<script>
+function gotoSlide(n){
+  var i, el;
+  for(i=1;i<=7;i++){
+    el = document.getElementById('slide'+i);
+    if(el) el.className = 'slide' + (i===n ? ' active' : '');
+  }
+  if(n===2 || n===6 || n===7){ updateGateUI(); }
+  window.scrollTo(0,0);
+}
+
+function readScore(){
+  var s = 0;
+  try{
+    var v = localStorage.getItem('dominoScore');
+    if(v) s = parseFloat(v) || 0;
+  }catch(e){}
+  return s;
+}
+function readComplete(){
+  try{ return localStorage.getItem('dominoComplete') === '1'; }catch(e){ return false; }
+}
+
+function showInfo(html){
+  var el = document.getElementById('infoBox');
+  if(el) el.innerHTML = html;
+}
+
+function enterMateri(){
+  var f = document.getElementById('materiFrame');
+  if(f) f.src = 'materi/index.html?ts=' + String(new Date().getTime());
+  gotoSlide(5);
+}
+
+function updateGateUI(){
+  var score = readScore();
+  var complete = readComplete();
+  var gs = document.getElementById('gameScore');
+  var qs = document.getElementById('quizStatus');
+  var qm = document.getElementById('btnQuizMenu');
+  var ng = document.getElementById('btnNextGame');
+
+  if(gs) gs.textContent = score.toFixed(2);
+  if(qs) qs.textContent = complete ? 'Terbuka' : 'Terkunci';
+
+  if(qm){
+    qm.className = complete ? 'menuBtn' : 'menuBtn disabled';
+  }
+  if(ng){
+    ng.className = complete ? 'navBox' : 'navBox disabled';
+  }
+
+  if(complete){
+    showInfo('✅ Skor permainan sudah <b>100</b>. Menu <b>Quiz</b> sudah terbuka.');
+  }else{
+    showInfo('Selesaikan permainan sampai skor <b>100</b> agar menu <b>Quiz</b> terbuka.');
+  }
+}
+
+function restartGame(){
+  try{
+    localStorage.setItem('dominoScore','0.00');
+    localStorage.setItem('dominoComplete','0');
+  }catch(e){}
+  var gf = document.getElementById('gameFrame');
+  if(gf) gf.src = 'game/index.html?ts=' + String(new Date().getTime());
+  updateGateUI();
+  gotoSlide(6);
+}
+
+function resetAll(){
+  try{
+    localStorage.removeItem('dominoScore');
+    localStorage.removeItem('dominoComplete');
+  }catch(e){}
+  var gf = document.getElementById('gameFrame');
+  if(gf) gf.src = 'game/index.html?ts=' + String(new Date().getTime());
+  var qf = document.getElementById('quizFrame');
+  if(qf) qf.src = 'quiz/index.html?ts=' + String(new Date().getTime());
+  setQuizTopNext(false);
+  updateGateUI();
+  showInfo('Reset selesai. Permainan dan quiz kembali ke kondisi awal.');
+}
+
+function setQuizTopNext(enabled){
+  var b = document.getElementById('btnNextQuiz');
+  if(b) b.className = enabled ? 'navBox' : 'navBox disabled';
+}
+
+function triggerQuizNext(){
+  var b = document.getElementById('btnNextQuiz');
+  if(!b || b.className.indexOf('disabled')>=0) return;
+  var qf = document.getElementById('quizFrame');
+  try{
+    if(qf && qf.contentWindow && typeof qf.contentWindow.quizAdvance === 'function'){
+      qf.contentWindow.quizAdvance();
+    }
+  }catch(e){}
+}
+
+function openQuiz(){
+  var qf = document.getElementById('quizFrame');
+  setQuizTopNext(false);
+  if(qf) qf.src = 'quiz/index.html?ts=' + String(new Date().getTime());
+  gotoSlide(7);
+}
+
+function openQuizFromMenu(){
+  if(readComplete()){
+    openQuiz();
+  }else{
+    updateGateUI();
+  }
+}
+
+function openQuizFromGame(){
+  if(readComplete()){
+    openQuiz();
+  }
+}
+
+window.addEventListener('message', function(ev){
+  try{
+    if(ev && ev.data && ev.data.type === 'dominoScore'){
+      try{
+        localStorage.setItem('dominoScore', (ev.data.score||0).toFixed(2));
+        localStorage.setItem('dominoComplete', (ev.data.complete ? '1' : '0'));
+      }catch(e){}
+      updateGateUI();
+      return;
+    }
+    if(ev && ev.data && ev.data.type === 'openQuiz'){
+      try{ localStorage.setItem('dominoComplete','1'); }catch(e){}
+      updateGateUI();
+      openQuiz();
+      return;
+    }
+    if(ev && ev.data && ev.data.type === 'quizNextState'){
+      setQuizTopNext(!!ev.data.enabled);
+      return;
+    }
+    if(ev && ev.data && ev.data.type === 'goGame'){
+      gotoSlide(6);
+      return;
+    }
+    if(ev && ev.data && ev.data.type === 'goHome'){
+      gotoSlide(2);
+      return;
+    }
+  }catch(e){}
+}, false);
+
+(function(){
+  var b = document.getElementById('btnMulai');
+  if(b){
+    b.addEventListener('click', function(){ gotoSlide(2); }, false);
+    b.addEventListener('touchstart', function(){ gotoSlide(2); }, false);
+  }
+  updateGateUI();
+})();
+</script>
+</body>
+</html>
